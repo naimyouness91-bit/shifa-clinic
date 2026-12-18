@@ -1,0 +1,209 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Shifa design tokens (CSS variables).
+ * Light values are the default; `.dark` (class strategy) overrides them.
+ * Components should reference these tokens (via tailwind.config colors:
+ * page / surface / surfacemuted / line / ink / inksecondary / inkmuted)
+ * or the slate scale with explicit dark: variants — never raw hex blues.
+ */
+:root {
+  --bg-page: 250 248 244; /* warm off-white #faf8f4 */
+  --bg-surface: 255 255 255;
+  --bg-surface-muted: 243 240 234; /* subtle warm surface #f3f0ea */
+  --border-line: 231 226 217; /* warm border #e7e2d9 */
+  --text-primary: 16 35 31; /* deep green-black #10231f */
+  --text-secondary: 91 107 102; /* #5b6b66 */
+  --text-muted: 138 150 144; /* #8a9690 */
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Warm near-black (never pure #000 or navy). */
+  --bg-page: 14 21 19; /* #0e1513 */
+  --bg-surface: 20 29 26; /* #141d1a */
+  --bg-surface-muted: 27 38 34; /* #1b2622 */
+  --border-line: 36 48 44; /* #24302c */
+  --text-primary: 237 242 239; /* #edf2ef */
+  --text-secondary: 168 181 175; /* #a8b5af */
+  --text-muted: 125 140 133; /* #7d8c85 */
+
+  color-scheme: dark;
+}
+
+html {
+  font-family: theme(fontFamily.sans);
+}
+
+/* Progressive scaling on very wide displays (rem-based sizes grow,
+   px-fixed chrome like the sidebar stays put). */
+@media (min-width: 2200px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+@media (min-width: 3000px) {
+  html {
+    font-size: 125%;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-page text-ink antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+  /* App shell owns scrolling (h-dvh + internal overflow regions). */
+  overflow: hidden;
+}
+
+/* Very subtle grain over the canvas (2-3% opacity, pointer-events none). */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Fraunces variable font: optical sizing follows the font size. */
+.font-display {
+  font-optical-sizing: auto;
+}
+
+/* Tabular figures for all numbers in tables / stat cards. */
+.tnum,
+table,
+[data-numeric] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Consistent focus ring: teal outline + 3px soft halo. */
+:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+}
+
+.dark :focus-visible {
+  outline-color: #5eead4;
+  box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.22);
+}
+
+/* Restrained entrance motion: fade + 8px rise, 250ms (reduced-motion safe
+   via the global rule below). */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: page-in 250ms ease-out both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: fade-up 250ms ease-out both;
+}
+
+/* Soft skeleton shimmer. */
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: shimmer 1.6s ease-out infinite;
+}
+
+.dark .skeleton-shimmer::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Respect reduced-motion preferences globally. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Receipt printing (A5-friendly): only #recu-paiement is visible. */
+@media print {
+  @page {
+    size: A5 landscape;
+    margin: 10mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #recu-paiement,
+  #recu-paiement * {
+    visibility: visible;
+  }
+  #recu-paiement {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
+/* Date inputs: hide the native picker indicator (DateField draws its own
+   clickable calendar icon and opens the picker via showPicker()). */
+input[type='date']::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Subtle scrollbars for sidebar / drawers. */
+.nice-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.nice-scroll::-webkit-scrollbar-thumb {
+  background: rgb(var(--border-line));
+  border-radius: 999px;
+}

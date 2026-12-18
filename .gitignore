@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Environment (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+
+# Logs & temp
+*.log
+npm-debug.log*
+tmp/
+temp/
+
+# Database backups (backend/scripts/backup-db.js)
+backups/
+*.sql.bak
+
+# Screenshots & test artifacts
+screenshots/
+frontend/tmp/
+playwright-report/
+test-results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
